@@ -3,14 +3,15 @@ import numpy as np
 import matplotlib.pyplot as plt
 from collections import deque
 import threading
+import crepe
 
 # ---- CONFIG ----
 fs = 44100          # sample rate
 blocksize = 1024    # samples per block
 duration = 5        # seconds shown in window
-window_size = int(fs * duration)
+window_size = 500
 
-computer_mic_index = 1
+computer_mic_index = 2
 phone_mic_index = 0
 
 # ---- BUFFERS ----
@@ -23,16 +24,21 @@ buffers = {
 for b in buffers.values():
     b.extend(np.zeros(window_size))
 
+counter = 0
+
 # ---- CALLBACK FUNCTIONS ----
 def callback_computer(indata, frames, time, status):
+    time2, f0_2, conf2, _ = crepe.predict(indata, fs, viterbi=True)
     if status:
         print("Computer mic:", status)
-    buffers["computer_mic"].extend(indata[:, 0])
+    buffers["computer_mic"].append(f0_2[0])
+
 
 def callback_phone(indata, frames, time, status):
+    time1, f0_1, conf1, _ = crepe.predict(indata, fs, viterbi=True)
     if status:
         print("Phone mic:", status)
-    buffers["phone_mic"].extend(indata[:, 0])
+    buffers["phone_mic"].append(f0_1[0])
 
 # ---- START STREAMS ----
 stream1 = sd.InputStream(
@@ -55,7 +61,7 @@ t = np.linspace(-duration, 0, window_size)
 line1, = ax.plot(t, np.zeros(window_size), label="Computer Mic")
 line2, = ax.plot(t, np.zeros(window_size), label="Phone Mic", alpha=0.7)
 
-ax.set_ylim(-1, 1)
+ax.set_ylim(0, 1000)
 ax.set_xlim(-duration, 0)
 ax.set_xlabel("Time [s]")
 ax.set_ylabel("Amplitude")
@@ -63,6 +69,7 @@ ax.legend()
 ax.set_title("Live Microphone Streams")
 
 print("🎤 Streaming... press Ctrl+C to stop.")
+
 
 try:
     while True:
