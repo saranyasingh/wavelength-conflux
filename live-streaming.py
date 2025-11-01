@@ -6,7 +6,7 @@ import threading
 import crepe
 
 # ---- CONFIG ----
-fs = 44100          # sample rate
+fs = 16000        # sample rate
 blocksize = 1024    # samples per block
 duration = 5        # seconds shown in window
 window_size = 500
@@ -29,6 +29,7 @@ counter = 0
 # ---- CALLBACK FUNCTIONS ----
 def callback_computer(indata, frames, time, status):
     time2, f0_2, conf2, _ = crepe.predict(indata, fs, viterbi=True)
+    print(time2)
     if status:
         print("Computer mic:", status)
     buffers["computer_mic"].append(f0_2[0])
@@ -64,7 +65,7 @@ line2, = ax.plot(t, np.zeros(window_size), label="Phone Mic", alpha=0.7)
 ax.set_ylim(0, 1000)
 ax.set_xlim(-duration, 0)
 ax.set_xlabel("Time [s]")
-ax.set_ylabel("Amplitude")
+ax.set_ylabel("Pitch")
 ax.legend()
 ax.set_title("Live Microphone Streams")
 
