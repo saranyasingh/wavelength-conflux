@@ -1,2 +1,5 @@
 .venv/
 tfenv/
+libportaudio.a
+libportaudio.so.2.0.0
+portaudio.h

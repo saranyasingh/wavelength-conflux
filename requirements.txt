@@ -1,0 +1,6 @@
+sounddevice
+numpy
+matplotlib
+crepe
+librosa
+tensorflow
